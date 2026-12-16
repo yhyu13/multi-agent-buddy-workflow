@@ -1,0 +1,16 @@
+node_modules/
+tmp/
+.worktrees/
+.cindy-worktrees/
+.harness/runs/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+private/
+*.log
+.DS_Store
+Thumbs.db

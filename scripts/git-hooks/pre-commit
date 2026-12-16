@@ -1,0 +1,27 @@
+#!/bin/sh
+# Buddy Workflow · Git 本地闸门（pre-commit）
+# 拦：分支名不合规 / journey 结构 / 敏感路径入暂存区 / 文本 CRLF
+# 装法：node scripts/install_git_hooks.cjs
+# 绕法（确实需要时）：git commit --no-verify
+set -e
+
+ROOT=$(git rev-parse --show-toplevel)
+GATE="$ROOT/scripts/git_gate_check.cjs"
+
+if [ ! -f "$GATE" ]; then
+  if [ -d "$ROOT/scripts/git-hooks" ]; then
+    echo "❌ 闸门脚本缺失：$GATE"
+    echo "   仓库里有闸门目录但脚本不见了——闸门等于没装，阻断提交。"
+    exit 1
+  fi
+  echo "⚠ 本仓库尚未引入闸门脚本，跳过本次检查。"
+  exit 0
+fi
+
+cd "$ROOT"
+node "$GATE" --local || {
+  echo ""
+  echo "❌ 被 pre-commit 闸门拦住。修掉上面的 ERROR 再提交。"
+  echo "   确实需要绕过（且你清楚后果）：git commit --no-verify"
+  exit 1
+}

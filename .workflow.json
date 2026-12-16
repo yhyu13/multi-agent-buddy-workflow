@@ -1,0 +1,19 @@
+{
+  "project": "your-project",
+  "mainBranch": "main",
+  "expectedChecks": ["gate", "test"],
+  "gradeMarkers": true,
+  "journeyFile": "journey.md",
+  "sensitivePaths": [
+    ".env",
+    ".env.*",
+    "*.pem",
+    "*.key",
+    "secrets/**",
+    "credentials/**",
+    "private/**",
+    ".worktrees/**",
+    ".harness/runs/**",
+    "tmp/**"
+  ]
+}

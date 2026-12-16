@@ -1,0 +1,55 @@
+# Multi-Agent Buddy Workflow · CI 闸门
+# gate：流程合规（PR 标题 / 正文 / journey / 敏感路径 / CRLF）
+# test：模板自检 + harness 正反例测试
+name: workflow-gates
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Git gate (PR mode)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: node scripts/git_gate_check.cjs --pr
+
+      - name: Git gate (main push)
+        if: github.event_name != 'pull_request'
+        run: node scripts/git_gate_check.cjs --local
+
+      - name: Repo health (non-blocking warnings)
+        run: |
+          code=0
+          node scripts/git_health_check.cjs --ci || code=$?
+          if [ "$code" -eq 1 ]; then
+            echo "::error::仓库体检发现 ERROR"
+            exit 1
+          fi
+          exit 0
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Template + harness tests
+        run: npm test

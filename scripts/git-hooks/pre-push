@@ -1,0 +1,51 @@
+#!/bin/sh
+# Buddy Workflow · Git 本地闸门（pre-push）
+# 拦：直推 main / 本地 main 有未推送提交
+# 只警告：当前分支落后 origin/main
+# 装法：node scripts/install_git_hooks.cjs
+# 绕法：git push --no-verify
+set -e
+
+ROOT=$(git rev-parse --show-toplevel)
+GATE="$ROOT/scripts/git_gate_check.cjs"
+
+if [ ! -f "$GATE" ]; then
+  if [ -d "$ROOT/scripts/git-hooks" ]; then
+    echo "❌ 闸门脚本缺失：$GATE——阻断推送。"
+    exit 1
+  fi
+  echo "⚠ 本仓库尚未引入闸门脚本，跳过闸门检查。"
+  exit 0
+fi
+
+cd "$ROOT"
+MAIN=$(node -e "try{const c=require('./.workflow.json');process.stdout.write(c.mainBranch||'main')}catch(e){process.stdout.write('main')}" 2>/dev/null || echo main)
+
+while read LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
+  BRANCH=$(echo "$LOCAL_REF" | sed 's|refs/heads/||')
+  if [ "$BRANCH" = "$MAIN" ]; then
+    echo ""
+    echo "❌ 禁止直推 $MAIN。"
+    echo "   必须走 PR -> GitHub 上 merge。"
+    echo "   确实需要绕过（且你清楚后果）：git push --no-verify"
+    exit 1
+  fi
+done
+
+git fetch origin --quiet 2>/dev/null || true
+UNPUSHED=$(git rev-list --count origin/$MAIN..$MAIN 2>/dev/null || echo 0)
+if [ "$UNPUSHED" != "0" ]; then
+  echo ""
+  echo "❌ 本地 $MAIN 有 $UNPUSHED 个提交未推送到 origin/$MAIN。"
+  echo "   这些提交在别处看不见，等于没到主干。处置：把内容走 PR 合入，再同步本地 $MAIN。"
+  exit 1
+fi
+
+BEHIND=$(git rev-list --count HEAD..origin/$MAIN 2>/dev/null || echo 0)
+if [ "$BEHIND" != "0" ]; then
+  echo ""
+  echo "⚠ 本分支落后 origin/$MAIN $BEHIND 个提交（不阻断推送）。"
+  echo "  建议先同步：git fetch origin && git rebase origin/$MAIN"
+fi
+
+exit 0

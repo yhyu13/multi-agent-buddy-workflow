@@ -1,0 +1,18 @@
+{
+  "name": "multi-agent-buddy-workflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Git-native, host-agnostic template for one owner + multiple AI agents: worktrees, disjoint lanes, review packets, CI gates, and day-by-day memory.",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "test": "node scripts/check-template.cjs && node --test --test-concurrency=1 scripts/harness/harness.test.cjs",
+    "test:harness": "node --test --test-concurrency=1 scripts/harness/harness.test.cjs",
+    "template:check": "node scripts/check-template.cjs",
+    "git:gate": "node scripts/git_gate_check.cjs --local",
+    "git:health": "node scripts/git_health_check.cjs",
+    "git:hooks:install": "node scripts/install_git_hooks.cjs",
+    "git:hooks:check": "node scripts/install_git_hooks.cjs --check"
+  }
+}

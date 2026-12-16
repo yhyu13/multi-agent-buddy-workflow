@@ -1,0 +1,24 @@
+{
+  "issue": 1,
+  "slug": "example-task",
+  "branchType": "feat",
+  "packetTemplate": "code",
+  "maxLanes": 2,
+  "lanes": [
+    {
+      "id": "lane-docs",
+      "globs": ["docs/prompts/**"],
+      "task": "完善角色 prompt",
+      "accept": ["docs/prompts/README.md:1"],
+      "timeoutMs": 600000
+    },
+    {
+      "id": "lane-harness",
+      "globs": ["scripts/harness/**"],
+      "task": "补一条 harness 正反例测试",
+      "accept": ["命令：node --test scripts/harness/harness.test.cjs"],
+      "timeoutMs": 1200000
+    }
+  ],
+  "budget": { "tokensUsed": 0, "wallClockMs": 0 }
+}
