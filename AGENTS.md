@@ -21,7 +21,7 @@
 | 2 | worktree 隔离 | `git worktree add ".worktrees/<任务名>" -b "<type>/<slug>" origin/main`；不在主工作区直接改 |
 | 3 | 开 PR | 标题符合 conventional commit，带分级标记；正文含 `Closes #N` / `Refs #N` 与验证证据 |
 | 4 | 独立评审 | 全新上下文的 reviewer 审 diff；不允许自审；Critical / Important 未处理不许 merge；结论留在 PR |
-| 5 | GitHub merge | 禁止本地 merge、禁止直推 main；按 [CI 三条判据](docs/delivery-flow.md#ci-绿的判据) 确认 |
+| 5 | GitHub merge | 禁止本地 merge、禁止直推 main；按 [CI 三条判据](docs/delivery-flow.md#3-ci-绿的判据) 确认 |
 | 6 | 测试绿才关 issue | CI 绿 + merge 后本地复跑相关验证；关 issue 时附实际输出 |
 | 7 | 写 journey | 用 `journey-keeper` 追加当天节：做了什么 + 产出（PR / 文件） |
 

@@ -360,7 +360,7 @@ test('fingerprint：四个字段齐全；ignored 目录变化**不影响**指纹
   assert.equal(typeof before.untracked, 'string');
   assert.ok(Array.isArray(before.files));
   assert.ok(!before.files.some((f) => f.startsWith('tmp/')), 'tmp/ 是 ignored，不该进 files');
-  assert.equal(after.porcelain, before.porcelain, 'ignored 路径变化不该让评审误判（本仓 tmp/ 有几百个本地产物）');
+  assert.equal(after.porcelain, before.porcelain, 'ignored 路径变化不该让评审误判');
 });
 
 test('review_guard：评审中出现新文件 → ok=false 且指名该文件', { timeout: 60000 }, (t) => {
@@ -1195,8 +1195,8 @@ test('pre-merge：某车道 failed → 拒', { timeout: 60000 }, () => {
 
 test('pre-merge：PR 正文缺 Closes #issue → 拒（给了 prBody 才校验）', { timeout: 60000 }, () => {
   assert.throws(() => assertHook('pre-merge', passedState(), preMergeCtx({ prBody: 'Refs #1' })),
-    (e) => e.code === 'PRE_MERGE' && /Closes #42/.test(e.message));
-  assert.doesNotThrow(() => assertHook('pre-merge', passedState(), preMergeCtx({ prBody: 'Closes #42' })));
+    (e) => e.code === 'PRE_MERGE' && /Closes #115/.test(e.message));
+  assert.doesNotThrow(() => assertHook('pre-merge', passedState(), preMergeCtx({ prBody: 'Closes #115' })));
 });
 
 /* ---------------------------------------------------------- 8.7 journal：写后自校验 */

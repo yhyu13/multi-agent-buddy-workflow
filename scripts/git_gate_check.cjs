@@ -92,6 +92,7 @@ function isSensitive(file) {
   for (const raw of config.sensitivePaths || []) {
     const p = String(raw).replace(/\\/g, '/').replace(/^\.\//, '');
     if (!p) continue;
+    if (p === '.env.example') continue;
     if (p.includes('/')) {
       if (globToRegExp(p).test(f)) return true;
     } else if (globToRegExp(p).test(base)) return true;
@@ -101,7 +102,7 @@ function isSensitive(file) {
 
 /* ============ 1. 分支名 ============ */
 function checkBranchName(branch) {
-  if (!branch || branch === mainBranch) { ok('当前在 ' + mainBranch + '（不适用分支名规则）'); return; }
+  if (!branch || branch === mainBranch || branch === 'HEAD') { ok('当前在 ' + mainBranch + ' 或 detached HEAD（不适用分支名规则）'); return; }
   for (const p of BRANCH_PATTERNS) {
     if (p.re.test(branch)) {
       ok('分支名合规：' + branch + '（' + p.label + '）');

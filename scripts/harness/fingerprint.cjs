@@ -14,7 +14,7 @@
  *      > 32MB 的文件只记 size+mtime（够用且不卡死）。
  *
  * **故意不覆盖 ignored 路径**：端到端验收发现纳入它们会让"快照文件写在 tmp/ 里"判成评审失格，
- * 本仓 tmp/ 有几百个本地产物 → 天天假阳性。代价：写进 ignored 的改动查不到，但那些路径不进 PR。
+ * 大量本地临时产物会制造假阳性。代价：写进 ignored 的改动查不到，但那些路径不进 PR。
  *
  * 用法：
  *   node scripts/harness/fingerprint.cjs [cwd]

@@ -777,7 +777,7 @@ function assertHook(hook, state, ctx = {}) {
     if (String(remote.sha).toLowerCase() !== String(state.baseSha).toLowerCase()) {
       const msg = `run 的 baseSha（${String(state.baseSha).slice(0, 8)}）与远端 main（${String(remote.sha).slice(0, 8)}）不一致：远端已前进，或本地引用被拨回`;
       // **默认只警告，不阻断**：baseSha 是**开刀那一刻的快照**，长命 PR / 多刀并行时天然落后于远端；
-      // 把「落后」当错误会误杀正常流程（CI 里 `origin/main` 的语义也与本地不同——本仓 CI 实测红过）。
+      // 把「落后」当错误会误杀正常流程（CI 里 `origin/main` 的语义也与本地不同）。
       // 只有显式 `--remote-check=on` 才当阻断，用于「我这刀必须从最新主干开」的强约束场景。
       if (ctx.remoteCheck === 'on') {
         throw new GateError('BASE_STALE', msg, 'node scripts/harness/state.cjs resume <run.json>');
@@ -855,7 +855,7 @@ function assertHook(hook, state, ctx = {}) {
     }
     const warnings = foreignWarnings(lg.foreign);
 
-    // ：pr 的退出条件 —— 正文含 `Closes #{issue}`（给了正文才校验；CI 的 git-gate 兜底）
+    // pr 的退出条件 —— 正文含 `Closes #{issue}`（给了正文才校验；CI 的 git-gate 兜底）
     if (ctx.prBody !== undefined) {
       const re = new RegExp(`Closes\\s+#${state.issue}\\b`, 'i');
       if (!re.test(String(ctx.prBody))) {
